@@ -1,0 +1,32 @@
+{
+  "name": "what-new-lib",
+  "version": "1.0.0",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "nodemon server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@whiskeysockets/baileys": "^7.0.0-rc14",
+    "axios": "^1.13.2",
+    "baileys": "^7.2.2",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.2",
+    "express": "^4.21.2",
+    "mongoose": "^8.18.0",
+    "node-cron": "^4.2.1",
+    "qrcode": "^1.5.4",
+    "qrcode-terminal": "^0.12.0"
+  },
+  "allowScripts": {
+    "sharp@0.34.5": true,
+    "@whiskeysockets/baileys@7.2.2": true,
+    "baileys@7.2.2": true,
+    "protobufjs@7.6.6": true
+  }
+}
