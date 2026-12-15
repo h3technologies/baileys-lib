@@ -21,11 +21,8 @@ const messageSchema = new mongoose.Schema({
     },
 }, { timestamps: true })
 
-
-
-
-
-
+messageSchema.index({ to: 1, msg: 1 });
+messageSchema.index({ createdAt: 1 });
 
 const Message = mongoose.model('Message', messageSchema);
 

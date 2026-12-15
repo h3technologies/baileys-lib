@@ -1,10 +1,13 @@
-import { sessions } from "../utills/whatsapp.utils.js";
-import { connectToWhatsApp } from "../utills/whatsapp.utils.js"
+import {
+  sessions,
+  connectToWhatsApp,
+  isValidApikey,
+  jidToPhone,
+  logoutAndRemoveSession,
+} from "../utills/whatsapp.utils.js";
+import { sendDisconnectWebhook } from "../utills/webhook.utils.js";
 import Device from "../models/device.model.js";
-import { __dirname } from "../utills/whatsapp.utils.js";
 import ErrorHandler from "../utills/errorhandler.utils.js";
-import path from "path";
-import fs from 'fs';
 import Message from "../models/message.model.js";
 
 
@@ -13,6 +16,7 @@ const getQr = async (req, res, next) => {
     const { apikey } = req.params;
 
     if (!apikey) return next(new ErrorHandler('apikey is required', 400))
+    if (!isValidApikey(apikey)) return next(new ErrorHandler('Invalid apikey', 400))
     if (sessions[apikey]) return next(new ErrorHandler(`Session ${apikey} is already connected`, 400))
 
     const result = await connectToWhatsApp(apikey);
@@ -51,7 +55,7 @@ const sendMessage = async (req, res, next) => {
     const receiverJid = result[0]?.jid;
     await session.sendMessage(receiverJid, { text: msg });
 
-    const user = session.user.id.split(":")[0];
+    const user = jidToPhone(session.user?.id);
     const message = new Message({
       from: user,
       msg,
@@ -73,17 +77,11 @@ const deleteDevice = async (req, res, next) => {
     const device = await Device.findOneAndDelete({ apikey })
     if (!device) return next(new ErrorHandler("Whatsapp session not found", 404))
 
-    const session = sessions[apikey]
-    if (session) {
-      session.logout();
-      delete sessions[apikey];
-    }
-
-    const clientAuthFolder = path.join(__dirname, `../session/auth_client-${apikey}`);
-    if (fs.existsSync(clientAuthFolder)) {
-      fs.rmSync(clientAuthFolder, { recursive: true });
-      console.log(`Session folder for client ${apikey} deleted.`);
-    }
+    // Logs the device out, stops any reconnect/pairing socket and deletes its session folder.
+    const { hadSession, removed } = await logoutAndRemoveSession(apikey);
+    if (removed) console.log(`Session folder for client ${apikey} deleted.`);
+    // Same as before: the backend is told when a live session is logged out.
+    if (hadSession) await sendDisconnectWebhook({ apikey, phone: device.phone, name: device.name });
 
     res.status(200).json({ success: true, message: "Device deleted successfully" })
   } catch (error) {

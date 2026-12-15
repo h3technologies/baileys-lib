@@ -1,10 +1,8 @@
 import express from "express";
 import cors from "cors";
-import dotenv from "dotenv";
 import whatRoute from "./routes/whatsapp.route.js"
 import errorMiddleware from "./middleware/error.middleware.js";
 
-dotenv.config()
 const app = express();
 
 

@@ -30,11 +30,8 @@ const deviceSchema = new mongoose.Schema({
     }
 })
 
-
-
-
-
-
+deviceSchema.index({ apikey: 1 });
+deviceSchema.index({ phone: 1 });
 
 const Device = mongoose.model('Device', deviceSchema);
 
